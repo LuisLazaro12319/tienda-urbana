@@ -78,124 +78,136 @@ function IconoFoto() {
   );
 }
 
-/* Bloque UNIFICADO fotos + colores (demo real del formulario de carga).
-   Color principal con varias fotos + otros colores con una foto cada uno. */
+/* Bloque SIMPLIFICADO fotos + colores:
+   1) Foto principal, 2) Galería con el resto de fotos, 3) Colores disponibles (sin foto por color). */
 function BloqueFotosColores() {
-  const PRINCIPAL = { hex: "#e5a7bd", n: "Rosa" };
-  const [extras, setExtras] = useState([
-    { hex: "#a9cfe8", n: "Celeste" },
+  const [colores, setColores] = useState([
     { hex: "#1c1c1c", n: "Negro" },
+    { hex: "#e5a7bd", n: "Rosa" },
+    { hex: "#a9cfe8", n: "Celeste" },
   ]);
   const [abierto, setAbierto] = useState(false);
   const [hex, setHex] = useState("#c4b0dd");
   const [nombre, setNombre] = useState("");
 
   function agregar() {
-    setExtras((prev) => [...prev, { hex, n: nombre.trim() || "Color" }]);
+    setColores((prev) => [...prev, { hex, n: nombre.trim() || "Color" }]);
     setNombre("");
     setHex("#c4b0dd");
     setAbierto(false);
-  }
-
-  function Pastilla({ hex, n }: { hex: string; n: string }) {
-    return (
-      <span className="flex items-center gap-1.5 rounded-full border border-borde bg-superficie py-1 pl-1 pr-2.5 text-xs">
-        <span className="h-5 w-5 rounded-full border border-borde" style={{ backgroundColor: hex }} />
-        {n}
-      </span>
-    );
   }
 
   return (
     <div className="rounded-xl border border-borde bg-superficie/40 p-4 sm:col-span-2">
       <h3 className="text-sm font-semibold">Fotos y colores</h3>
       <p className="mt-0.5 text-xs text-tenue">
-        Cargá el <strong className="text-foreground">color principal</strong> con sus fotos y después sumá los otros colores. Todo va dentro de <strong className="text-foreground">este mismo producto</strong>.
+        Subí la <strong className="text-foreground">foto principal</strong>, sumá las <strong className="text-foreground">fotos adicionales</strong> del producto y marcá los <strong className="text-foreground">colores disponibles</strong>.
       </p>
 
-      {/* COLOR PRINCIPAL */}
-      <div className="mt-4 rounded-lg border border-acento/40 bg-background p-3.5">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-acento/15 px-2 py-0.5 text-[11px] font-semibold text-acento">Color principal</span>
-          <span className="text-[11px] text-tenue">es el que se ve al abrir la prenda</span>
+      {/* 1. FOTO PRINCIPAL + 2. RESTO DE FOTOS */}
+      <div className="mt-4 grid gap-3 sm:grid-cols-12">
+        <div className="rounded-lg border border-acento/40 bg-background p-3.5 sm:col-span-4">
+          <span className="inline-block rounded-full bg-acento/15 px-2 py-0.5 text-[11px] font-semibold text-acento">
+            1. Foto principal
+          </span>
+          <p className="mt-1 text-[11px] text-tenue">Portada en el catálogo</p>
+          <div className="mt-2.5 flex h-24 w-full cursor-not-allowed flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-acento/50 bg-superficie text-xs text-acento">
+            <IconoFoto />
+            <span>Subir portada</span>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Pastilla hex={PRINCIPAL.hex} n={PRINCIPAL.n} />
-          <div className="flex items-center gap-2">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="flex h-14 w-12 items-center justify-center rounded-lg border border-dashed border-borde bg-superficie text-tenue">
+
+        <div className="rounded-lg border border-borde bg-background p-3.5 sm:col-span-8">
+          <span className="inline-block rounded-full bg-superficie px-2 py-0.5 text-[11px] font-semibold text-foreground">
+            2. Resto de fotos del producto (opcional)
+          </span>
+          <p className="mt-1 text-[11px] text-tenue">
+            Espalda, detalles, puesta o de otros colores — todas juntas en la galería
+          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className="flex h-20 w-16 cursor-not-allowed flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-borde bg-superficie text-[10px] text-tenue"
+              >
                 <IconoFoto />
+                <span>+ Foto</span>
               </span>
             ))}
-            <span className="text-[11px] text-tenue">varias fotos<br />(frente, espalda…)</span>
           </div>
         </div>
       </div>
 
-      {/* OTROS COLORES */}
-      {extras.length > 0 && (
-        <div className="mt-3 space-y-2">
-          {extras.map((c, i) => (
-            <div key={`${c.n}-${i}`} className="flex flex-wrap items-center gap-3 rounded-lg border border-borde bg-background p-2.5">
-              <Pastilla hex={c.hex} n={c.n} />
-              <span className="flex h-12 w-10 items-center justify-center rounded-lg border border-dashed border-borde bg-superficie text-tenue">
-                <IconoFoto />
-              </span>
-              <span className="text-[11px] text-tenue">su foto</span>
+      {/* 3. COLORES DISPONIBLES (solo pastillas, sin pedir foto por color) */}
+      <div className="mt-3 rounded-lg border border-borde bg-background p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-semibold text-foreground">3. Colores disponibles</span>
+            <p className="text-[11px] text-tenue">
+              Solo indicás qué colores hay en stock para que el cliente elija al comprar.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAbierto((v) => !v)}
+            className="flex items-center gap-1.5 rounded-none border border-dashed border-acento px-3 py-1.5 text-xs font-medium text-acento transition-colors hover:bg-acento/10"
+          >
+            <span>+ Agregar color</span>
+          </button>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {colores.map((c, i) => (
+            <span
+              key={`${c.n}-${i}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-superficie py-1 pl-1.5 pr-2.5 text-xs"
+            >
+              <span className="h-4 w-4 rounded-full border border-borde" style={{ backgroundColor: c.hex }} />
+              <span>{c.n}</span>
               <button
                 type="button"
-                onClick={() => setExtras((prev) => prev.filter((_, j) => j !== i))}
-                className="ml-auto text-tenue transition-colors hover:text-[#c0392b]"
+                onClick={() => setColores((prev) => prev.filter((_, j) => j !== i))}
+                className="ml-1 text-tenue transition-colors hover:text-[#c0392b]"
                 aria-label={`Quitar ${c.n}`}
               >
                 ×
               </button>
-            </div>
+            </span>
           ))}
         </div>
-      )}
 
-      {/* AGREGAR OTRO COLOR */}
-      <button
-        type="button"
-        onClick={() => setAbierto((v) => !v)}
-        className="mt-3 flex items-center gap-1.5 rounded-none border border-dashed border-acento px-3 py-1.5 text-xs font-medium text-acento transition-colors hover:bg-acento/10"
-      >
-        <span className="flex h-5 w-5 items-center justify-center rounded-none border border-dashed border-acento">+</span>
-        Agregar otro color
-      </button>
-
-      {abierto && (
-        <div className="mt-3 rounded-xl border border-acento/40 bg-background p-4">
-          <p className="mb-3 text-xs font-semibold text-foreground">Nuevo color</p>
-          <div className="flex flex-wrap items-end gap-4">
-            <div>
-              <label className="mb-1 block text-[11px] text-tenue">Tono</label>
-              <input type="color" value={hex} onChange={(e) => setHex(e.target.value)}
-                className="h-10 w-14 cursor-pointer rounded-none border border-borde bg-background p-1" />
+        {abierto && (
+          <div className="mt-3 rounded-xl border border-acento/40 bg-superficie/40 p-3.5">
+            <div className="flex flex-wrap items-end gap-3">
+              <div>
+                <label className="mb-1 block text-[11px] text-tenue">Tono</label>
+                <input
+                  type="color"
+                  value={hex}
+                  onChange={(e) => setHex(e.target.value)}
+                  className="h-9 w-12 cursor-pointer rounded-none border border-borde bg-background p-1"
+                />
+              </div>
+              <div className="min-w-[130px] flex-1">
+                <label className="mb-1 block text-[11px] text-tenue">Nombre del color</label>
+                <input
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  placeholder="Ej: Lila, Verde oliva..."
+                  className="w-full rounded-lg border border-borde bg-background px-3 py-2 text-sm text-foreground placeholder:text-tenue/60"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={agregar}
+                className="rounded-none bg-acento px-4 py-2 text-xs font-bold uppercase tracking-wider text-black transition-opacity hover:opacity-90"
+              >
+                Agregar
+              </button>
             </div>
-            <div className="min-w-[130px] flex-1">
-              <label className="mb-1 block text-[11px] text-tenue">Nombre</label>
-              <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Lila"
-                className="w-full rounded-lg border border-borde bg-background px-3 py-2 text-sm text-foreground placeholder:text-tenue/60" />
-            </div>
-            <div>
-              <label className="mb-1 block text-[11px] text-tenue">Foto de este color</label>
-              <span className="flex items-center gap-2 rounded-lg border border-dashed border-borde bg-background px-3 py-2 text-xs text-tenue">
-                📷 Subir
-              </span>
-            </div>
-            <button type="button" onClick={agregar}
-              className="rounded-none bg-acento px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90">
-              Agregar
-            </button>
           </div>
-          <p className="mt-3 flex items-center gap-2 text-[11px] text-tenue">
-            <span className="inline-block h-4 w-4 rounded-full border border-borde" style={{ backgroundColor: hex }} />
-            Al tocar este color en la tienda, la foto grande cambia a la de este color.
-          </p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
