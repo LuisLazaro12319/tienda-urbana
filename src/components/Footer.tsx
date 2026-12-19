@@ -55,7 +55,7 @@ function IconoInstagram() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-borde">
+    <footer className="border-t border-borde pb-16 md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo alto={52} />

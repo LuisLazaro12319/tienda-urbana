@@ -83,7 +83,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 rounded-full bg-superficie border border-borde px-3 py-1 text-xs text-tenue">
                 <span className="h-2 w-2 rounded-full bg-acento animate-pulse" />
                 <span className="font-medium tracking-wide uppercase text-[11px]">
-                  INDUMENTARIA MASCULINA · VENTA POR MAYOR
+                  INDUMENTARIA URBANA · MODA OVERSIZE
                 </span>
               </div>
 
@@ -104,12 +104,6 @@ export default function Home() {
                 >
                   VER CATÁLOGO →
                 </a>
-                <Link
-                  href="/productos?ver=mayorista"
-                  className="inline-flex h-12 items-center justify-center rounded-none border border-borde bg-superficie px-6 text-sm font-bold uppercase tracking-wider text-foreground transition-all hover:bg-superficie/80"
-                >
-                  PRECIOS MAYORISTAS
-                </Link>
               </div>
 
               <div className="border-t border-borde pt-6 mt-8" />
@@ -164,6 +158,9 @@ export default function Home() {
             <h2 className="text-3xl font-black uppercase tracking-tight text-foreground sm:text-4xl">
               NUESTRAS PRENDAS
             </h2>
+            <p className="mt-1.5 text-xs font-bold text-tenue">
+              Precio por mayor a partir de 10 prendas
+            </p>
           </div>
 
           <Catalogo productos={productos} />

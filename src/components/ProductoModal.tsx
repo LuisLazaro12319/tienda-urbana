@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTienda } from "@/context/TiendaContext";
 import { PrendaPlaceholder } from "@/components/PrendaPlaceholder";
@@ -9,7 +8,7 @@ import { CintaAgotado } from "@/components/CintaAgotado";
 import { CintaOferta } from "@/components/CintaOferta";
 import { precio } from "@/lib/formato";
 import { linkConsulta } from "@/lib/whatsapp";
-import { BASE_PATH, MINIMO_MAYORISTA } from "@/lib/config";
+import { BASE_PATH } from "@/lib/config";
 import type { Producto } from "@/lib/types";
 
 export function ProductoModal({
@@ -19,7 +18,7 @@ export function ProductoModal({
   producto: Producto | null;
   onClose: () => void;
 }) {
-  const { modo, precioDe, agregar } = useTienda();
+  const { precioDe, agregar, abrirCarrito } = useTienda();
   const [talle, setTalle] = useState<string>("");
   const [colorIdx, setColorIdx] = useState(0);
   const [cantidad, setCantidad] = useState(1);
@@ -29,9 +28,9 @@ export function ProductoModal({
     if (!producto) return;
     setTalle(producto.talles[0] ?? "");
     setColorIdx(0);
-    setCantidad(modo === "mayorista" ? MINIMO_MAYORISTA : 1);
+    setCantidad(1);
     setAgregado(false);
-  }, [producto, modo]);
+  }, [producto]);
 
   useEffect(() => {
     if (!producto) return;
@@ -130,12 +129,7 @@ export function ProductoModal({
                 <span className="text-2xl font-bold text-acento sm:text-3xl">
                   {precio(unitario)}
                 </span>
-                {modo === "mayorista" && (
-                  <>
-                    <s className="text-sm text-tenue">{precio(producto.precioMinorista)}</s>
-                    <span className="text-xs text-tenue">c/u por mayor</span>
-                  </>
-                )}
+                <span className="text-xs text-tenue">c/u por mayor</span>
               </div>
 
               <p className="mt-3 text-sm leading-relaxed text-tenue">{producto.descripcion}</p>
@@ -149,7 +143,7 @@ export function ProductoModal({
                 <div className="mt-5 border border-borde bg-superficie p-4">
                   <p className="text-sm font-semibold">Sin stock por el momento</p>
                   <a
-                    href={linkConsulta(producto, modo)}
+                    href={linkConsulta(producto, "mayorista")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex border border-borde px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:border-acento"
@@ -245,13 +239,16 @@ export function ProductoModal({
                   {talle ? `Agregar al carrito — ${precio(unitario * cantidad)}` : "Elegí un talle"}
                 </button>
                 {agregado && (
-                  <Link
-                    href="/carrito"
-                    onClick={onClose}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      abrirCarrito();
+                    }}
                     className="w-full border border-acento bg-superficie px-6 py-3 text-center text-xs font-bold uppercase tracking-wider text-acento transition-colors hover:bg-acento hover:text-black"
                   >
-                    ✓ Agregado · Ver mi carrito →
-                  </Link>
+                    ✓ Agregado · Abrir carrito →
+                  </button>
                 )}
               </div>
             )}

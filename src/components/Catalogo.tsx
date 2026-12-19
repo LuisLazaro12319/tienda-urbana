@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { CATEGORIAS } from "@/data/productos";
 import { ProductoCard } from "@/components/ProductoCard";
 import { ProductoModal } from "@/components/ProductoModal";
-import { ModoToggle } from "@/components/ModoToggle";
 import type { Categoria, Producto } from "@/lib/types";
 
 type Filtro = Categoria | "todos" | "ofertas";
@@ -47,9 +46,9 @@ export function Catalogo({ productos }: { productos: Producto[] }) {
 
   return (
     <>
-      {/* Buscador + Toggle Minorista/Mayorista */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
+      {/* Buscador */}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-md">
           <svg
             className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-tenue"
             fill="none"
@@ -82,8 +81,6 @@ export function Catalogo({ productos }: { productos: Producto[] }) {
             </button>
           )}
         </div>
-
-        <ModoToggle />
       </div>
 
       {/* Categorías */}

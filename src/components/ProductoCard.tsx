@@ -17,9 +17,8 @@ export function ProductoCard({
   producto: Producto;
   onSelect?: (producto: Producto) => void;
 }) {
-  const { modo, precioDe } = useTienda();
+  const { precioDe } = useTienda();
   const valor = precioDe(producto);
-  const ahorro = producto.precioMinorista - producto.precioMayorista;
 
   const contenido = (
     <>
@@ -43,11 +42,6 @@ export function ProductoCard({
         </div>
         {producto.sinStock && <CintaAgotado />}
         {producto.oferta && !producto.sinStock && <CintaOferta />}
-        {modo === "mayorista" && !producto.sinStock && (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-foreground px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-background">
-            −{Math.round((ahorro / producto.precioMinorista) * 100)}%
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
@@ -55,16 +49,9 @@ export function ProductoCard({
 
         <div className="mt-auto pt-1.5">
           <p className="text-base font-semibold text-acento">{precio(valor)}</p>
-          {modo === "mayorista" ? (
-            <p className="text-xs text-tenue">
-              por unidad ·{" "}
-              <s className="opacity-60">{precio(producto.precioMinorista)}</s>
-            </p>
-          ) : (
-            <p className="text-xs text-tenue">
-              {producto.colores.length} colores · {producto.talles.length} talles
-            </p>
-          )}
+          <p className="text-xs text-tenue">
+            {producto.colores.length} colores · {producto.talles.length} talles
+          </p>
         </div>
       </div>
     </>

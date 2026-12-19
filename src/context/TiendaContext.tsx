@@ -31,6 +31,9 @@ type Tienda = {
   /** Cuántas unidades faltan para poder cerrar un pedido mayorista. */
   faltanParaMayorista: number;
   cumpleMinimo: boolean;
+  carritoAbierto: boolean;
+  abrirCarrito: () => void;
+  cerrarCarrito: () => void;
   precioDe: (producto: Producto) => number;
   agregar: (item: ItemCarrito) => void;
   cambiarCantidad: (indice: number, cantidad: number) => void;
@@ -47,8 +50,9 @@ function mismaLinea(a: ItemCarrito, b: ItemCarrito) {
 }
 
 export function TiendaProvider({ children }: { children: React.ReactNode }) {
-  const [modo, setModoState] = useState<Modo>("minorista");
+  const [modo, setModoState] = useState<Modo>("mayorista");
   const [items, setItems] = useState<ItemCarrito[]>([]);
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [listo, setListo] = useState(false);
 
   // Restaurar del navegador una sola vez, ya montado el componente.
@@ -85,11 +89,12 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
   }, [modo, listo]);
 
   const setModo = useCallback((nuevo: Modo) => setModoState(nuevo), []);
+  const abrirCarrito = useCallback(() => setCarritoAbierto(true), []);
+  const cerrarCarrito = useCallback(() => setCarritoAbierto(false), []);
 
   const precioDe = useCallback(
-    (producto: Producto) =>
-      modo === "mayorista" ? producto.precioMayorista : producto.precioMinorista,
-    [modo],
+    (producto: Producto) => producto.precioMayorista,
+    [],
   );
 
   const agregar = useCallback((item: ItemCarrito) => {
@@ -138,8 +143,7 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
     [lineas],
   );
 
-  const faltanParaMayorista =
-    modo === "mayorista" ? Math.max(0, MINIMO_MAYORISTA - unidades) : 0;
+  const faltanParaMayorista = Math.max(0, MINIMO_MAYORISTA - unidades);
 
   const valor: Tienda = {
     modo,
@@ -150,6 +154,9 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
     total,
     faltanParaMayorista,
     cumpleMinimo: faltanParaMayorista === 0,
+    carritoAbierto,
+    abrirCarrito,
+    cerrarCarrito,
     precioDe,
     agregar,
     cambiarCantidad,
