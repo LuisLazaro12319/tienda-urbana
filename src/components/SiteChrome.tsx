@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BotonWhatsApp } from "@/components/BotonWhatsApp";
@@ -10,11 +9,33 @@ import { useTienda } from "@/context/TiendaContext";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const esPanel = pathname?.startsWith("/admin");
-  const { unidades, listo, abrirCarrito } = useTienda();
+  const { unidades, listo, abrirCarrito, cerrarCarrito } = useTienda();
 
   if (esPanel) {
     return <main className="flex-1">{children}</main>;
+  }
+
+  function irInicio() {
+    cerrarCarrito();
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      router.push("/");
+    }
+  }
+
+  function irCatalogo() {
+    cerrarCarrito();
+    if (pathname === "/") {
+      const el = document.getElementById("catalogo");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    router.push("/#catalogo");
   }
 
   return (
@@ -25,25 +46,27 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <BotonWhatsApp />
       <CarritoDrawer />
 
-      {/* Barra de navegación inferior fija en móvil (estilo App) */}
+      {/* Barra de navegación inferior fija en móvil */}
       <nav
         aria-label="Navegación móvil"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-borde bg-background/95 px-2 py-1.5 backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
-          <Link
-            href="/"
-            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-acento"
+          <button
+            type="button"
+            onClick={irInicio}
+            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-acento active:scale-95"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
               <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" />
             </svg>
             <span className="mt-0.5">Inicio</span>
-          </Link>
+          </button>
 
-          <Link
-            href="/#catalogo"
-            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-tenue hover:text-foreground"
+          <button
+            type="button"
+            onClick={irCatalogo}
+            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-tenue hover:text-foreground active:scale-95"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" />
@@ -52,12 +75,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               <rect x="14" y="14" width="7" height="7" />
             </svg>
             <span className="mt-0.5">Catálogo</span>
-          </Link>
+          </button>
 
           <button
             type="button"
             onClick={abrirCarrito}
-            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-foreground"
+            className="flex flex-col items-center justify-center py-1 text-[11px] font-bold text-foreground active:scale-95"
           >
             <div className="relative">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
