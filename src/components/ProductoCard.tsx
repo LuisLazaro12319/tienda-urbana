@@ -10,16 +10,19 @@ import { precio } from "@/lib/formato";
 import { BASE_PATH } from "@/lib/config";
 import type { Producto } from "@/lib/types";
 
-export function ProductoCard({ producto }: { producto: Producto }) {
+export function ProductoCard({
+  producto,
+  onSelect,
+}: {
+  producto: Producto;
+  onSelect?: (producto: Producto) => void;
+}) {
   const { modo, precioDe } = useTienda();
   const valor = precioDe(producto);
   const ahorro = producto.precioMinorista - producto.precioMayorista;
 
-  return (
-    <Link
-      href={`/productos/${producto.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-borde bg-superficie transition-colors hover:border-acento/60"
-    >
+  const contenido = (
+    <>
       <div className="relative aspect-[4/5] overflow-hidden">
         <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]">
           {producto.foto ? (
@@ -64,6 +67,27 @@ export function ProductoCard({ producto }: { producto: Producto }) {
           )}
         </div>
       </div>
+    </>
+  );
+
+  if (onSelect) {
+    return (
+      <button
+        type="button"
+        onClick={() => onSelect(producto)}
+        className="group flex flex-col overflow-hidden rounded-xl border border-borde bg-superficie text-left transition-colors hover:border-acento/60"
+      >
+        {contenido}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={`/productos/${producto.slug}`}
+      className="group flex flex-col overflow-hidden rounded-xl border border-borde bg-superficie transition-colors hover:border-acento/60"
+    >
+      {contenido}
     </Link>
   );
 }

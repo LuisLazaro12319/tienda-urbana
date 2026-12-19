@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { productos } from "@/data/productos";
-import { ProductoCard } from "@/components/ProductoCard";
+import { Catalogo } from "@/components/Catalogo";
 import { ComoComprar } from "@/components/ComoComprar";
 import { Separador } from "@/components/Separador";
 import { SeccionConFondo } from "@/components/SeccionConFondo";
@@ -47,8 +47,6 @@ const TEXTOS_CINTA = [
 ];
 
 export default function Home() {
-  const destacados = productos.filter((p) => p.destacado);
-
   return (
     <>
       <style>{`
@@ -100,12 +98,12 @@ export default function Home() {
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/productos"
+                <a
+                  href="#catalogo"
                   className="inline-flex h-12 items-center justify-center rounded-none bg-acento px-6 text-sm font-bold uppercase tracking-wider text-black transition-transform hover:scale-[1.02] active:scale-95"
                 >
                   VER CATÁLOGO →
-                </Link>
+                </a>
                 <Link
                   href="/productos?ver=mayorista"
                   className="inline-flex h-12 items-center justify-center rounded-none border border-borde bg-superficie px-6 text-sm font-bold uppercase tracking-wider text-foreground transition-all hover:bg-superficie/80"
@@ -156,31 +154,19 @@ export default function Home() {
 
       <Separador />
 
-      {/* PRODUCTOS DESTACADOS */}
+      {/* CATÁLOGO COMPLETO CON BUSCADOR, CATEGORÍAS Y MODAL */}
       <SeccionConFondo fondo={FONDOS.destacados} className="px-4 py-16 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-acento font-semibold mb-1">
-                EL CATÁLOGO
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
-                DESTACADOS
-              </h2>
-            </div>
-            <Link
-              href="/productos"
-              className="shrink-0 text-sm font-bold uppercase tracking-wider text-tenue transition-colors hover:text-acento"
-            >
-              Ver todo ↗
-            </Link>
+        <div id="catalogo" className="mx-auto max-w-7xl scroll-mt-20">
+          <div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-acento">
+              EL CATÁLOGO
+            </p>
+            <h2 className="text-3xl font-black uppercase tracking-tight text-foreground sm:text-4xl">
+              NUESTRAS PRENDAS
+            </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-            {destacados.map((producto) => (
-              <ProductoCard key={producto.slug} producto={producto} />
-            ))}
-          </div>
+          <Catalogo productos={productos} />
         </div>
       </SeccionConFondo>
 
