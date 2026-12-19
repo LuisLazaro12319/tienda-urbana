@@ -5,6 +5,7 @@ import Link from "next/link";
 import { productos, CATEGORIAS } from "@/data/productos";
 import { precio } from "@/lib/formato";
 import { SelectorPaleta } from "@/components/SelectorPaleta";
+import { useTienda } from "@/context/TiendaContext";
 import { MARCA, MINIMO_MAYORISTA, BASE_PATH, FONDOS, PROMOS } from "@/lib/config";
 
 /* WhatsApp de contacto para activar el panel (número del desarrollador). */
@@ -252,6 +253,7 @@ function Acciones({ agotado = false }: { agotado?: boolean }) {
 
 export function AdminPanel() {
   const [vista, setVista] = useState<Vista>("inicio");
+  const { nieveActiva, setNieveActiva } = useTienda();
   const tituloVista = NAV.find((n) => n.id === vista)!.nombre;
 
   return (
@@ -602,6 +604,40 @@ export function AdminPanel() {
                 </div>
                 <p className="mb-4 text-sm text-tenue">Elegí el color de los botones, precios y detalles de toda la tienda. Se cambia al instante y queda guardado.</p>
                 <SelectorPaleta />
+              </div>
+
+              <div className="rounded-xl border border-borde bg-background p-6">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold">Efecto nieve en la tienda</h2>
+                  <span className="rounded-full bg-[#e6f6ec] px-2 py-0.5 text-[11px] font-semibold text-[#1c8a4d]">✨ En vivo</span>
+                </div>
+                <p className="mb-4 text-sm text-tenue">Activá o desactivá la nieve que cae en la tienda principal. Este control solo se ve acá en el panel.</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setNieveActiva(true)}
+                    aria-pressed={nieveActiva}
+                    className={`rounded-none border px-4 py-2 text-sm font-semibold transition-colors ${
+                      nieveActiva
+                        ? "border-acento bg-acento text-black"
+                        : "border-borde bg-superficie text-tenue hover:text-foreground"
+                    }`}
+                  >
+                    ❄️ Nieve activada
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNieveActiva(false)}
+                    aria-pressed={!nieveActiva}
+                    className={`rounded-none border px-4 py-2 text-sm font-semibold transition-colors ${
+                      !nieveActiva
+                        ? "border-acento bg-acento text-black"
+                        : "border-borde bg-superficie text-tenue hover:text-foreground"
+                    }`}
+                  >
+                    🚫 Sin nieve
+                  </button>
+                </div>
               </div>
 
               <div className="rounded-xl border border-borde bg-background p-6">

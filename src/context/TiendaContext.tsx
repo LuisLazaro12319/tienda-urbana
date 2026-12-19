@@ -14,6 +14,7 @@ import type { ItemCarrito, Modo, Producto } from "@/lib/types";
 
 const CLAVE_CARRITO = "tapias.carrito";
 const CLAVE_MODO = "tapias.modo";
+const CLAVE_NIEVE = "tienda.nieve";
 
 type LineaCarrito = ItemCarrito & {
   producto: Producto;
@@ -34,6 +35,8 @@ type Tienda = {
   carritoAbierto: boolean;
   abrirCarrito: () => void;
   cerrarCarrito: () => void;
+  nieveActiva: boolean;
+  setNieveActiva: (activa: boolean) => void;
   precioDe: (producto: Producto) => number;
   agregar: (item: ItemCarrito) => void;
   cambiarCantidad: (indice: number, cantidad: number) => void;
@@ -53,6 +56,7 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
   const [modo, setModoState] = useState<Modo>("mayorista");
   const [items, setItems] = useState<ItemCarrito[]>([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const [nieveActiva, setNieveState] = useState(true);
   const [listo, setListo] = useState(false);
 
   // Restaurar del navegador una sola vez, ya montado el componente.
@@ -71,6 +75,10 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
       if (modoGuardado === "mayorista" || modoGuardado === "minorista") {
         setModoState(modoGuardado);
       }
+      const nieveGuardada = localStorage.getItem(CLAVE_NIEVE);
+      if (nieveGuardada === "0") {
+        setNieveState(false);
+      }
     } catch {
       // localStorage bloqueado o JSON corrupto: arrancamos vacío.
     }
@@ -88,7 +96,13 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(CLAVE_MODO, modo);
   }, [modo, listo]);
 
+  useEffect(() => {
+    if (!listo) return;
+    localStorage.setItem(CLAVE_NIEVE, nieveActiva ? "1" : "0");
+  }, [nieveActiva, listo]);
+
   const setModo = useCallback((nuevo: Modo) => setModoState(nuevo), []);
+  const setNieveActiva = useCallback((activa: boolean) => setNieveState(activa), []);
   const abrirCarrito = useCallback(() => setCarritoAbierto(true), []);
   const cerrarCarrito = useCallback(() => setCarritoAbierto(false), []);
 
@@ -157,6 +171,8 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
     carritoAbierto,
     abrirCarrito,
     cerrarCarrito,
+    nieveActiva,
+    setNieveActiva,
     precioDe,
     agregar,
     cambiarCantidad,

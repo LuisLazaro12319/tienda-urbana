@@ -5,13 +5,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BotonWhatsApp } from "@/components/BotonWhatsApp";
 import { CarritoDrawer } from "@/components/CarritoDrawer";
+import { NieveCanvas } from "@/components/NieveCanvas";
 import { useTienda } from "@/context/TiendaContext";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const esPanel = pathname?.startsWith("/admin");
-  const { unidades, listo, abrirCarrito, cerrarCarrito } = useTienda();
+  const { unidades, listo, abrirCarrito, cerrarCarrito, nieveActiva } = useTienda();
 
   if (esPanel) {
     return <main className="flex-1">{children}</main>;
@@ -40,6 +41,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <NieveCanvas enabled={listo && nieveActiva} />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
