@@ -71,7 +71,7 @@ export function ProductoCard({
 
   return (
     <Link
-      href={`/productos/${producto.slug}`}
+      href="/#catalogo"
       className="group flex flex-col overflow-hidden rounded-xl border border-borde bg-superficie transition-colors hover:border-acento/60"
     >
       {contenido}

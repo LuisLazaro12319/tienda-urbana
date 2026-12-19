@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { PROMOS, BASE_PATH } from "@/lib/config";
@@ -9,7 +8,6 @@ export function PromosCarrusel() {
   const [i, setI] = useState(0);
   const total = PROMOS.length;
 
-  // Rotación automática solo si hay más de una promo.
   useEffect(() => {
     if (total <= 1) return;
     const id = setInterval(() => setI((v) => (v + 1) % total), 5000);
@@ -18,18 +16,23 @@ export function PromosCarrusel() {
 
   if (total === 0) return null;
 
+  function irAOfertas() {
+    window.dispatchEvent(new CustomEvent("tienda:filtrar-ofertas"));
+    document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <div className="relative aspect-[16/5] w-full overflow-hidden bg-black">
       {PROMOS.map((promo, idx) => (
-        <Link
+        <button
           key={promo.imagen}
-          href={promo.link}
+          type="button"
+          onClick={irAOfertas}
           aria-label={`Ver ${promo.titulo}`}
-          className={`absolute inset-0 transition-opacity duration-700 ${
+          className={`absolute inset-0 cursor-pointer transition-opacity duration-700 ${
             idx === i ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
-          {/* Ocupa todo el ancho (llena la sección de lado a lado) */}
           <Image
             src={`${BASE_PATH}/${promo.imagen}`}
             alt={promo.titulo}
@@ -38,10 +41,9 @@ export function PromosCarrusel() {
             className="object-cover"
             priority={idx === 0}
           />
-        </Link>
+        </button>
       ))}
 
-      {/* Puntitos indicadores (solo si hay más de una) */}
       {total > 1 && (
         <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2">
           {PROMOS.map((p, idx) => (

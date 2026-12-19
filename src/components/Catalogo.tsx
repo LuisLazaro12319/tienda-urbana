@@ -24,6 +24,13 @@ export function Catalogo({ productos }: { productos: Producto[] }) {
   useEffect(() => {
     const ver = new URLSearchParams(window.location.search).get("ver");
     if (ver === "ofertas") setFiltro("ofertas");
+
+    const onFiltrarOfertas = () => {
+      setBusqueda("");
+      setFiltro("ofertas");
+    };
+    window.addEventListener("tienda:filtrar-ofertas", onFiltrarOfertas);
+    return () => window.removeEventListener("tienda:filtrar-ofertas", onFiltrarOfertas);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 

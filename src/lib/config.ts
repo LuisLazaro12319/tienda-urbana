@@ -48,7 +48,7 @@ export const FONDOS = {
  * Ofertas. Vacío = no se muestra la sección.
  */
 export const PROMOS: { imagen: string; titulo: string; link: string }[] = [
-  { imagen: "promos/promo-tapias.png", titulo: "Ofertas hasta 50% OFF", link: "/productos?ver=ofertas" },
+  { imagen: "promos/promo-tapias.png", titulo: "Ofertas hasta 50% OFF", link: "/#catalogo" },
 ];
 
 /**
