@@ -353,10 +353,10 @@ export function AdminPanel() {
               <div className="rounded-xl border border-borde bg-background p-6">
                 <h2 className="mb-4 text-base font-semibold">Agregar producto</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Campo label="Nombre" placeholder="Ej: Buzo Oversize Dama" />
+                  <Campo label="Nombre" placeholder="Ej: Buzo Oversize" />
                   <CampoSelect label="Categoría" valor="Seleccionar categoría…" />
-                  <Campo label="Precio minorista" placeholder="$ 0" />
-                  <Campo label="Precio mayorista" placeholder="$ 0" />
+                  <Campo label="Precio por mayor (desde 10 u.)" placeholder="$ 0" />
+                  <Campo label="Precio sugerido" placeholder="$ 0" />
                   <div className="sm:col-span-2"><Campo label="Descripción" area placeholder="Material, composición, detalles…" /></div>
                   <Campo label="Talles (separados por coma)" placeholder="S, M, L, XL" />
                   <div className="flex flex-wrap items-end gap-5">
@@ -380,7 +380,7 @@ export function AdminPanel() {
                       <tr>
                         <th className="py-2.5 pr-3 font-medium">Producto</th>
                         <th className="py-2.5 pr-3 font-medium">Categoría</th>
-                        <th className="py-2.5 pr-3 font-medium">Minorista</th>
+                        <th className="py-2.5 pr-3 font-medium">Precio x mayor</th>
                         <th className="py-2.5 pr-3 font-medium">Estado</th>
                         <th className="py-2.5 font-medium">Acciones</th>
                       </tr>
@@ -395,7 +395,7 @@ export function AdminPanel() {
                             </div>
                           </td>
                           <td className="py-2.5 pr-3 text-tenue">{CATEGORIAS.find((c) => c.id === p.categoria)?.nombre}</td>
-                          <td className="py-2.5 pr-3 font-semibold">{precio(p.precioMinorista)}</td>
+                          <td className="py-2.5 pr-3 font-semibold">{precio(p.precioMayorista)}</td>
                           <td className="py-2.5 pr-3">
                             {p.sinStock ? (
                               <span className="rounded-full bg-[#fdf2f1] px-2 py-0.5 text-xs font-semibold text-[#c0392b]">Agotado</span>

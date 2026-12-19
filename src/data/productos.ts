@@ -1,14 +1,6 @@
 import type { Categoria, Producto } from "@/lib/types";
 
-/**
- * ⚠️ DEMO: productos y precios de EJEMPLO (indumentaria masculina), para que la
- * maqueta se vea creíble. Sin Destino los reemplaza por sus prendas reales y
- * sube las fotos desde el panel. Por eso van con `foto: false` (se muestra la
- * silueta) hasta que carguen las imágenes reales.
- */
-
 const TALLES = ["S", "M", "L", "XL", "XXL"];
-const TALLES_PANTALON = ["38", "40", "42", "44", "46"];
 
 const NEGRO = { nombre: "Negro", hex: "#1c1c1c" };
 const BLANCO = { nombre: "Blanco", hex: "#f1f0ec" };
@@ -85,6 +77,8 @@ export const productos: Producto[] = [
     precioMayorista: 26000,
     talles: TALLES,
     colores: [NEGRO, AZUL, MILITAR],
+    oferta: true,
+    foto: true,
   },
   {
     slug: "camisa-manga-larga",
@@ -97,82 +91,7 @@ export const productos: Producto[] = [
     precioMayorista: 17000,
     talles: TALLES,
     colores: [NEGRO, ARENA, AZUL, BLANCO],
-  },
-  {
-    slug: "remera-basica",
-    nombre: "Remera Básica",
-    categoria: "remeras",
-    descripcion:
-      "Remera de algodón corte al cuerpo, cuello redondo. La básica indispensable, ideal para llevar por cantidad.",
-    detalle: "Algodón peinado 20/1 · Cuello redondo · Corte clásico",
-    precioMinorista: 13000,
-    precioMayorista: 7500,
-    talles: TALLES,
-    colores: [BLANCO, NEGRO, GRIS, AZUL],
-    oferta: true,
-  },
-  {
-    slug: "pantalon-cargo",
-    nombre: "Pantalón Cargo",
-    categoria: "pantalones",
-    descripcion:
-      "Cargo de gabardina con bolsillos laterales y tobillo ajustable. Estilo urbano y mucha resistencia.",
-    detalle: "Gabardina resistente · Bolsillos cargo · Tobillo con elástico",
-    precioMinorista: 36000,
-    precioMayorista: 22000,
-    talles: TALLES_PANTALON,
-    colores: [NEGRO, ARENA, MILITAR],
-  },
-  {
-    slug: "bermuda-cargo",
-    nombre: "Bermuda Cargo",
-    categoria: "pantalones",
-    descripcion:
-      "Bermuda de gabardina con bolsillos laterales. Fresca y cómoda para los días de calor.",
-    detalle: "Gabardina liviana · Bolsillos cargo · Cintura con cordón",
-    precioMinorista: 22000,
-    precioMayorista: 13000,
-    talles: TALLES_PANTALON,
-    colores: [NEGRO, ARENA, GRIS],
-    oferta: true,
-  },
-  {
-    slug: "gorra-trucker",
-    nombre: "Gorra Trucker",
-    categoria: "accesorios",
-    descripcion:
-      "Gorra trucker con frente rígido y malla trasera. Regulable, un talle para todos.",
-    detalle: "Frente de gabardina · Malla transpirable · Cierre regulable",
-    precioMinorista: 9000,
-    precioMayorista: 5000,
-    talles: ["Único"],
-    colores: [NEGRO, BLANCO, MILITAR],
-  },
-  {
-    slug: "rinonera-urbana",
-    nombre: "Riñonera Urbana",
-    categoria: "accesorios",
-    descripcion:
-      "Riñonera de nylon resistente con cierres reforzados y correa ajustable. Se cruza al pecho o a la cintura.",
-    detalle: "Nylon resistente · Cierres reforzados · Correa ajustable",
-    precioMinorista: 12000,
-    precioMayorista: 7000,
-    talles: ["Único"],
-    colores: [NEGRO, GRIS],
-    oferta: true,
-  },
-  {
-    slug: "campera-puffer",
-    nombre: "Campera Puffer",
-    categoria: "hoodies",
-    descripcion:
-      "Campera inflable acolchada con capucha. Abrigo máximo para el invierno, liviana y con estilo.",
-    detalle: "Relleno térmico · Exterior repelente · Capucha desmontable",
-    precioMinorista: 55000,
-    precioMayorista: 34000,
-    talles: TALLES,
-    colores: [NEGRO, AZUL],
-    sinStock: true,
+    foto: true,
   },
 ];
 
@@ -182,7 +101,6 @@ export const CATEGORIAS: { id: Categoria; nombre: string }[] = [
   { id: "sweaters", nombre: "Camisas" },
   { id: "pantalones", nombre: "Pantalones" },
   { id: "remeras", nombre: "Remeras" },
-  { id: "accesorios", nombre: "Accesorios" },
 ];
 
 export function getProducto(slug: string): Producto | undefined {
