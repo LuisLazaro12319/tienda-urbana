@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Paleta oscura con acento dorado brillante (por defecto: el sitio nació así). */
+:root {
+  --background: #050506;
+  --superficie: #131316;
+  --borde: #2b2b30;
+  --foreground: #fbf8f0;
+  --tenue: #a8a49a;
+  --acento: #f5c542;
+  --acento-fuerte: #d0a738;
+}
+
+/* Modo día: crema + grafito, mismo dorado pero más oscuro para contraste. */
+:root[data-theme="light"] {
+  --background: #fffdf7;
+  --superficie: #f7f3e8;
+  --borde: #e6dfc9;
+  --foreground: #1a1710;
+  --tenue: #6b6357;
+  --acento: #b8901f;
+  --acento-fuerte: #9c7a1a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-superficie: var(--superficie);
+  --color-borde: var(--borde);
+  --color-foreground: var(--foreground);
+  --color-tenue: var(--tenue);
+  --color-acento: var(--acento);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tema oscuro fijo por defecto; no seguimos el tema del sistema. */
+html {
+  color-scheme: dark;
+}
+
+.titulo-display {
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
