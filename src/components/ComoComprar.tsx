@@ -1,12 +1,7 @@
+"use client";
 
+import { useEffect, useState } from "react";
 import { MINIMO_MAYORISTA } from "@/lib/config";
-
-/**
- * Sección "Pedidos por WhatsApp": explica el circuito de compra en 4 pasos.
- *
- * Va sin botón: los accesos a productos ya están en el nav, en Destacados
- * y en el footer.
- */
 
 function IconoElegir() {
   return (
@@ -66,7 +61,7 @@ const PASOS = [
   {
     icono: <IconoElegir />,
     titulo: "Elegí tus productos",
-    texto: `Elegí talles, colores y cantidades, y añadilos al carrito. En mayorista, desde ${MINIMO_MAYORISTA} prendas.`,
+    texto: `Elegí talles, colores y cantidades. En mayorista, desde ${MINIMO_MAYORISTA} prendas.`,
   },
   {
     icono: <IconoCarrito />,
@@ -81,25 +76,35 @@ const PASOS = [
   {
     icono: <IconoEntrega />,
     titulo: "Entrega del pedido",
-    texto: "Nos comunicamos con vos para coordinar el pago y la entrega. Enviamos a todo el país.",
+    texto: "Coordinamos el pago y la entrega con vos. Envíos a todo el país.",
   },
 ];
 
 export function ComoComprar() {
+  const [activo, setActivo] = useState(0);
+  const [pausado, setPausado] = useState(false);
+
+  useEffect(() => {
+    if (pausado) return;
+    const id = window.setInterval(() => {
+      setActivo((prev) => (prev + 1) % PASOS.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [pausado]);
+
   return (
     <section className="bg-superficie/40">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-center">
-          <p className="text-sm uppercase tracking-[0.25em] text-tenue">
+          <p className="text-xs uppercase tracking-[0.25em] text-tenue">
             Simple y rápido
           </p>
-          <h2 className="titulo-display mt-2 text-3xl uppercase sm:text-4xl">
+          <h2 className="titulo-display mt-1.5 text-2xl uppercase sm:text-3xl">
             Pedidos por WhatsApp
           </h2>
-          {/* Pincelada decorativa, como en la referencia. */}
           <svg
             viewBox="0 0 200 10"
-            className="mx-auto mt-4 h-2.5 w-44 text-acento"
+            className="mx-auto mt-3 h-2 w-36 text-acento"
             aria-hidden="true"
           >
             <path
@@ -109,14 +114,57 @@ export function ComoComprar() {
           </svg>
         </div>
 
-        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Móvil y tablet: carrusel automático compacto sin flechas */}
+        <div
+          className="mt-7 overflow-hidden lg:hidden"
+          onTouchStart={() => setPausado(true)}
+          onTouchEnd={() => setPausado(false)}
+          onMouseEnter={() => setPausado(true)}
+          onMouseLeave={() => setPausado(false)}
+        >
+          <div
+            className="flex transition-transform duration-500 ease-out"
+            style={{ transform: `translateX(-${activo * 100}%)` }}
+          >
+            {PASOS.map((paso, i) => (
+              <div key={paso.titulo} className="w-full shrink-0 px-2">
+                <div className="mx-auto flex max-w-md items-center gap-4 border border-borde bg-superficie p-4">
+                  <div className="h-11 w-11 shrink-0 text-acento">{paso.icono}</div>
+                  <div className="text-left">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">
+                      {i + 1}. {paso.titulo}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-tenue">{paso.texto}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
+            {PASOS.map((paso, i) => (
+              <span
+                key={paso.titulo}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  activo === i ? "w-5 bg-acento" : "w-1.5 bg-borde"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Escritorio: 4 pasos en una sola fila compacta */}
+        <ol className="mt-9 hidden gap-6 lg:grid lg:grid-cols-4">
           {PASOS.map((paso, i) => (
-            <li key={paso.titulo} className="text-center">
-              <div className="mx-auto h-14 w-14 text-acento">{paso.icono}</div>
-              <h3 className="mt-5 text-sm font-bold uppercase tracking-wide">
+            <li
+              key={paso.titulo}
+              className="border border-borde bg-superficie/60 p-5 text-center"
+            >
+              <div className="mx-auto h-11 w-11 text-acento">{paso.icono}</div>
+              <h3 className="mt-3.5 text-xs font-bold uppercase tracking-wide">
                 {i + 1}. {paso.titulo}
               </h3>
-              <p className="mx-auto mt-3 max-w-[15rem] text-sm leading-relaxed text-tenue">
+              <p className="mx-auto mt-2 max-w-[14rem] text-xs leading-relaxed text-tenue">
                 {paso.texto}
               </p>
             </li>
