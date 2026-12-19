@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTienda } from "@/context/TiendaContext";
 import { PrendaPlaceholder } from "@/components/PrendaPlaceholder";
 import { CintaAgotado } from "@/components/CintaAgotado";
@@ -45,7 +46,7 @@ export function ProductoModal({
     };
   }, [producto, onClose]);
 
-  if (!producto) return null;
+  if (!producto || typeof document === "undefined") return null;
 
   const color = producto.colores[colorIdx] ?? producto.colores[0];
   const unitario = precioDe(producto);
@@ -61,53 +62,61 @@ export function ProductoModal({
     setAgregado(true);
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Detalle de ${producto.nombre}`}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-borde bg-background text-foreground shadow-2xl sm:rounded-xl"
+        className="flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden bg-background text-foreground shadow-2xl sm:h-auto sm:max-h-[90vh] sm:rounded-xl sm:border sm:border-borde"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="grid sm:grid-cols-12">
-          {/* Imagen */}
-          <div className="relative bg-superficie sm:col-span-5">
-            {producto.sinStock && <CintaAgotado />}
-            {producto.oferta && !producto.sinStock && <CintaOferta />}
-            <div className="aspect-[4/4] sm:aspect-auto sm:h-full">
-              {fotoPrincipal ? (
-                <Image
-                  src={fotoPrincipal}
-                  alt={`${producto.nombre} — ${color.nombre}`}
-                  width={640}
-                  height={800}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <PrendaPlaceholder
-                  categoria={producto.categoria}
-                  hex={color.hex}
-                  nombre={producto.nombre}
-                />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar ventana"
-              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center border border-borde bg-background/90 text-sm font-bold text-foreground sm:hidden"
-            >
-              ✕
-            </button>
-          </div>
+        {/* Cabecera móvil fija con botón X bien visible */}
+        <div className="flex shrink-0 items-center justify-between border-b border-borde bg-superficie px-4 py-3 sm:hidden">
+          <span className="truncate text-xs font-bold uppercase tracking-wider text-acento">
+            {producto.categoria} · {producto.nombre}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar detalle"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-acento/60 bg-background text-base font-bold text-acento"
+          >
+            ✕
+          </button>
+        </div>
 
-          {/* Detalles de la prenda */}
-          <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
-            <div>
+        {/* Contenido scrolleable */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="grid sm:grid-cols-12">
+            {/* Imagen */}
+            <div className="relative bg-superficie sm:col-span-5">
+              {producto.sinStock && <CintaAgotado />}
+              {producto.oferta && !producto.sinStock && <CintaOferta />}
+              <div className="aspect-[4/3] sm:aspect-auto sm:h-full">
+                {fotoPrincipal ? (
+                  <Image
+                    src={fotoPrincipal}
+                    alt={`${producto.nombre} — ${color.nombre}`}
+                    width={640}
+                    height={800}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <PrendaPlaceholder
+                    categoria={producto.categoria}
+                    hex={color.hex}
+                    nombre={producto.nombre}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Detalles de la prenda */}
+            <div className="p-5 sm:col-span-7 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-acento">
@@ -200,7 +209,7 @@ export function ProductoModal({
                   </div>
 
                   {/* Cantidad */}
-                  <div className="mt-4 flex items-center gap-4">
+                  <div className="mt-4 flex items-center gap-4 pb-2">
                     <span className="text-xs font-semibold uppercase tracking-wider">Cantidad</span>
                     <div className="inline-flex items-center border border-borde bg-superficie">
                       <button
@@ -227,34 +236,38 @@ export function ProductoModal({
                 </>
               )}
             </div>
-
-            {!producto.sinStock && (
-              <div className="sticky bottom-0 mt-6 flex flex-col gap-2 border-t border-borde bg-background pt-4">
-                <button
-                  type="button"
-                  onClick={handleAgregar}
-                  disabled={!talle}
-                  className="w-full bg-acento px-6 py-3.5 text-sm font-black uppercase tracking-wider text-black transition-opacity hover:opacity-90 disabled:opacity-40"
-                >
-                  {talle ? `Agregar al carrito — ${precio(unitario * cantidad)}` : "Elegí un talle"}
-                </button>
-                {agregado && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      abrirCarrito();
-                    }}
-                    className="w-full border border-acento bg-superficie px-6 py-3 text-center text-xs font-bold uppercase tracking-wider text-acento transition-colors hover:bg-acento hover:text-black"
-                  >
-                    ✓ Agregado · Abrir carrito →
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         </div>
+
+        {/* Pie fijo siempre visible arriba de la barra móvil */}
+        {!producto.sinStock && (
+          <div className="shrink-0 border-t border-borde bg-superficie px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleAgregar}
+                disabled={!talle}
+                className="w-full bg-acento px-6 py-3.5 text-sm font-black uppercase tracking-wider text-black transition-opacity hover:opacity-90 disabled:opacity-40"
+              >
+                {talle ? `Agregar al carrito — ${precio(unitario * cantidad)}` : "Elegí un talle"}
+              </button>
+              {agregado && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    abrirCarrito();
+                  }}
+                  className="w-full border border-acento bg-background px-6 py-3 text-center text-xs font-bold uppercase tracking-wider text-acento transition-colors hover:bg-acento hover:text-black"
+                >
+                  ✓ Agregado · Abrir carrito →
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
