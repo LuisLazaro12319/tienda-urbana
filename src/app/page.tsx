@@ -6,6 +6,7 @@ import { ComoComprar } from "@/components/ComoComprar";
 import { Separador } from "@/components/Separador";
 import { SeccionConFondo } from "@/components/SeccionConFondo";
 import { PromosCarrusel } from "@/components/PromosCarrusel";
+import { HeroPerfilMovil } from "@/components/HeroPerfilMovil";
 import { BASE_PATH, FONDOS, MINIMO_MAYORISTA } from "@/lib/config";
 
 const BENEFICIOS = [
@@ -61,8 +62,11 @@ export default function Home() {
         }
       `}</style>
 
-      {/* HERO PRINCIPAL */}
-      <section className="relative w-full min-h-[85vh] lg:min-h-[90vh] bg-background text-foreground overflow-hidden flex items-center">
+      {/* HERO PERFIL MÓVIL (estilo catálogo móvil; en PC se mantiene el hero original) */}
+      <HeroPerfilMovil />
+
+      {/* HERO PRINCIPAL (PC) */}
+      <section className="relative hidden md:flex w-full min-h-[85vh] lg:min-h-[90vh] bg-background text-foreground overflow-hidden items-center">
         <div className="absolute inset-y-0 right-0 w-full lg:w-[50vw] xl:w-[45vw] h-full pointer-events-none z-0">
           <Image
             src={`${BASE_PATH}/fondo-inicio.jpg`}
