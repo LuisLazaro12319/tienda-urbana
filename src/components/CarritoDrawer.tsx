@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTienda } from "@/context/TiendaContext";
 import { PrendaPlaceholder } from "@/components/PrendaPlaceholder";
 import { precio } from "@/lib/formato";
@@ -22,6 +22,9 @@ export function CarritoDrawer() {
     vaciar,
   } = useTienda();
 
+  const [nombre, setNombre] = useState("");
+  const [direccion, setDireccion] = useState("");
+  const [entrega, setEntrega] = useState("Envío a domicilio / Expreso");
   useEffect(() => {
     if (!carritoAbierto) return;
     document.body.style.overflow = "hidden";
@@ -224,6 +227,78 @@ export function CarritoDrawer() {
               >
                 Vaciar carrito
               </button>
+
+              {/* Formulario de datos del pedido */}
+              <div className="space-y-3 border-t border-borde pt-4">
+                <div>
+                  <label htmlFor="carrito-nombre" className="block text-xs font-bold text-foreground">
+                    Tu nombre
+                  </label>
+                  <input
+                    id="carrito-nombre"
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="Ej: Lucas Gómez"
+                    className="mt-1.5 w-full rounded-xl border border-borde bg-superficie px-3.5 py-2.5 text-sm text-foreground placeholder:text-tenue outline-none transition-colors focus:border-acento"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="carrito-direccion" className="block text-xs font-bold text-foreground">
+                    Dirección / Localidad
+                  </label>
+                  <input
+                    id="carrito-direccion"
+                    type="text"
+                    value={direccion}
+                    onChange={(e) => setDireccion(e.target.value)}
+                    placeholder="Ej: Av. Corrientes 1234, CABA"
+                    className="mt-1.5 w-full rounded-xl border border-borde bg-superficie px-3.5 py-2.5 text-sm text-foreground placeholder:text-tenue outline-none transition-colors focus:border-acento"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="carrito-entrega" className="block text-xs font-bold text-foreground">
+                    Método de entrega
+                  </label>
+                  <select
+                    id="carrito-entrega"
+                    value={entrega}
+                    onChange={(e) => setEntrega(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-borde bg-superficie px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-acento"
+                  >
+                    <option value="Envío a domicilio / Expreso">Envío a domicilio / Expreso</option>
+                    <option value="Correo Argentino / Andreani">Correo Argentino / Andreani</option>
+                    <option value="Retiro en showroom">Retiro en showroom</option>
+                  </select>
+                </div>
+
+                <div className="rounded-xl border border-borde bg-superficie p-3.5 text-xs">
+                  <div className="flex items-center justify-between text-tenue">
+                    <span>
+                      Subtotal ({unidades} {unidades === 1 ? "prenda" : "prendas"})
+                    </span>
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {precio(total)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-tenue">
+                    <span>Envío</span>
+                    <span className="font-bold text-acento">
+                      {entrega === "Retiro en showroom" ? "GRATIS" : "A coordinar"}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex items-baseline justify-between border-t border-borde pt-2.5">
+                    <span className="text-sm font-black uppercase tracking-wide text-foreground">
+                      Total
+                    </span>
+                    <span className="text-lg font-black text-acento tabular-nums">
+                      {precio(total)}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -231,21 +306,12 @@ export function CarritoDrawer() {
         {/* Pie fijo del carrito */}
         {lineas.length > 0 && (
           <div className="border-t border-borde bg-superficie px-5 py-4">
-            <div className="mb-3 flex items-baseline justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-tenue">
-                Total ({unidades} {unidades === 1 ? "prenda" : "prendas"})
-              </span>
-              <span className="text-xl font-black text-acento tabular-nums">
-                {precio(total)}
-              </span>
-            </div>
-
             {cumpleMinimo ? (
               <a
-                href={linkPedido(lineas, "mayorista", total)}
+                href={linkPedido(lineas, "mayorista", total, { nombre, direccion, entrega })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[46px] w-full items-center justify-center bg-acento px-5 py-3 text-center text-xs font-black uppercase tracking-wider text-black transition-opacity hover:opacity-90"
+                className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-acento px-5 py-3 text-center text-xs font-black uppercase tracking-wider text-black transition-opacity hover:opacity-90"
               >
                 Enviar pedido por WhatsApp ({precio(total)})
               </a>
