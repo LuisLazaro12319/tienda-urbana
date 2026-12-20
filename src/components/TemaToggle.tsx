@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
  * guarda la preferencia en localStorage. El tema inicial lo aplica un script
  * en el layout, antes de pintar, para que no haya parpadeo.
  */
-export function TemaToggle() {
+export function TemaToggle({ className }: { className?: string } = {}) {
   const [oscuro, setOscuro] = useState(false);
   const [listo, setListo] = useState(false);
 
@@ -36,7 +36,10 @@ export function TemaToggle() {
       type="button"
       onClick={alternar}
       aria-label={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-      className="flex h-9 w-9 items-center justify-center rounded-none border border-borde text-foreground transition-colors hover:border-acento"
+      className={
+        className ??
+        "flex h-9 w-9 items-center justify-center rounded-none border border-borde text-foreground transition-colors hover:border-acento"
+      }
     >
       {listo && oscuro ? (
         // Sol

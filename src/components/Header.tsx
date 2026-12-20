@@ -18,7 +18,7 @@ export function Header() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 hidden border-b border-borde bg-background/85 backdrop-blur-md md:block">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Logo alto={38} />
