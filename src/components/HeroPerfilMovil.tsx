@@ -56,7 +56,7 @@ export function HeroPerfilMovil() {
   return (
     <section className="md:hidden bg-background text-foreground">
       {/* BANNER SUPERIOR */}
-      <div className="relative h-44 w-full overflow-hidden bg-[#0e0e11]">
+      <div className="relative h-52 w-full overflow-hidden bg-[#0e0e11]">
         <Image
           src={`${BASE_PATH}/prod/banner-perfil.jpg`}
           alt={`Banner ${MARCA.nombre}`}
@@ -93,23 +93,21 @@ export function HeroPerfilMovil() {
       </div>
 
       {/* TARJETA DE PERFIL SUPERPUESTA */}
-      <div className="relative -mt-6 rounded-t-3xl border-t border-borde bg-background px-4 pb-5 pt-3">
-        {/* Botón "Ver Más" a la derecha */}
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => {
-              setSeccionAbierta("redes");
-              setVerMasAbierto(true);
-            }}
-            className="rounded-xl bg-acento px-3.5 py-1.5 text-xs font-bold text-black shadow transition-transform active:scale-95"
-          >
-            Ver Más
-          </button>
-        </div>
+      <div className="relative -mt-5 rounded-t-3xl border-t border-borde bg-background px-4 pb-5">
+        {/* Botón "Ver Más" a la derecha, debajo de la línea de corte */}
+        <button
+          type="button"
+          onClick={() => {
+            setSeccionAbierta("redes");
+            setVerMasAbierto(true);
+          }}
+          className="absolute right-4 top-3 rounded-xl bg-acento px-3.5 py-1.5 text-xs font-bold text-black shadow transition-transform active:scale-95"
+        >
+          Ver Más
+        </button>
 
-        {/* Logo circular centrado superpuesto sobre el borde del banner */}
-        <div className="pointer-events-none -mt-16 mb-3 flex justify-center">
+        {/* Logo circular centrado justo en el punto medio de la línea de corte */}
+        <div className="pointer-events-none -mt-12 mb-3 flex justify-center">
           <div className="pointer-events-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-acento bg-superficie shadow-xl ring-4 ring-background">
             <Logo alto={48} />
           </div>
