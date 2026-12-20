@@ -44,14 +44,38 @@ export function ProductoCard({
         {producto.oferta && !producto.sinStock && <CintaOferta />}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <h3 className="text-sm leading-snug font-medium">{producto.nombre}</h3>
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5">
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground">
+          {producto.nombre}
+        </h3>
 
-        <div className="mt-auto pt-1.5">
-          <p className="text-base font-semibold text-acento">{precio(valor)}</p>
-          <p className="text-xs text-tenue">
-            {producto.colores.length} colores · {producto.talles.length} talles
+        {producto.descripcion && (
+          <p className="line-clamp-1 text-xs text-tenue">
+            {producto.descripcion}
           </p>
+        )}
+
+        <div className="mt-auto space-y-2 pt-1.5">
+          <p className="text-base font-bold text-acento">{precio(valor)}</p>
+
+          {producto.talles.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1 text-[10px]">
+              <span className="mr-0.5 text-tenue">Talles:</span>
+              {producto.talles.slice(0, 4).map((t) => (
+                <span
+                  key={t}
+                  className="rounded-md border border-borde bg-background px-1.5 py-0.5 font-semibold text-foreground/90"
+                >
+                  {t}
+                </span>
+              ))}
+              {producto.talles.length > 4 && (
+                <span className="rounded-md border border-dashed border-borde px-1.5 py-0.5 font-semibold text-tenue">
+                  +{producto.talles.length - 4}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </>
