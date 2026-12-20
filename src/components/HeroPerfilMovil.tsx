@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import { Logo } from "@/components/Logo";
 import { TemaToggle } from "@/components/TemaToggle";
-import { MARCA, MINIMO_MAYORISTA, WHATSAPP } from "@/lib/config";
+import { BASE_PATH, MARCA, MINIMO_MAYORISTA, WHATSAPP } from "@/lib/config";
 
 const DIAS_HORARIO = [
   "Domingo",
@@ -54,17 +55,16 @@ export function HeroPerfilMovil() {
 
   return (
     <section className="md:hidden bg-background text-foreground">
-      {/* BANNER SUPERIOR (listo para reemplazar por foto horizontal cuando el cliente la envíe) */}
-      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-[#1b170b] via-[#0e0e11] to-[#050506]">
-        <div
-          className="absolute inset-0 opacity-30"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 50% 35%, rgba(245, 197, 66, 0.28), transparent 65%), linear-gradient(to right, rgba(245, 197, 66, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(245, 197, 66, 0.06) 1px, transparent 1px)",
-            backgroundSize: "100% 100%, 28px 28px, 28px 28px",
-          }}
+      {/* BANNER SUPERIOR */}
+      <div className="relative h-44 w-full overflow-hidden bg-[#0e0e11]">
+        <Image
+          src={`${BASE_PATH}/prod/banner-perfil.jpg`}
+          alt={`Banner ${MARCA.nombre}`}
+          fill
+          priority
+          className="object-cover object-center"
         />
-        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/60" />
 
         {/* Botones flotantes arriba a la derecha (Compartir + Tema claro/oscuro) */}
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">

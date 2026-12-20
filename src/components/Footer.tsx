@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { MARCA, TEL_MAYORISTA_VISIBLE, WHATSAPP } from "@/lib/config";
+import { MARCA } from "@/lib/config";
 import { Logo } from "@/components/Logo";
 
 /**
@@ -56,7 +55,7 @@ function IconoInstagram() {
 export function Footer() {
   return (
     <footer className="border-t border-borde pb-16 md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <Logo alto={52} />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-tenue">
@@ -71,22 +70,6 @@ export function Footer() {
           <p className="mt-3 text-tenue">
             Envíos a todo el país <BanderaArgentina />
           </p>
-        </div>
-
-        <div className="text-sm">
-          <h3 className="mb-3 font-medium">Navegación</h3>
-          <ul className="space-y-2 text-tenue">
-            <li>
-              <Link href="/productos" className="hover:text-foreground">
-                Ver productos
-              </Link>
-            </li>
-            <li>
-              <Link href="/carrito" className="hover:text-foreground">
-                Mi pedido
-              </Link>
-            </li>
-          </ul>
         </div>
 
         <div className="text-sm">
@@ -124,16 +107,6 @@ export function Footer() {
               {MARCA.email}
             </a>
           </p>
-
-          <p className="mt-3 text-tenue">Cualquier consulta contactar al</p>
-          <a
-            href={`https://wa.me/${WHATSAPP.mayorista}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-tenue transition-colors hover:text-foreground"
-          >
-            {TEL_MAYORISTA_VISIBLE}
-          </a>
         </div>
       </div>
 
