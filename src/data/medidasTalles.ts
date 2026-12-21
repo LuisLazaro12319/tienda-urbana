@@ -6,7 +6,15 @@ export interface MedidaTalle {
   medida: string;
 }
 
-export type TablaMedidasPorCategoria = Record<Categoria, MedidaTalle[]>;
+export type TablaMedidasPorCategoria = Record<string, MedidaTalle[]>;
+
+export const FILAS_MEDIDA_BASE: MedidaTalle[] = [
+  { talle: "S", equivalencia: "1 / I", medida: "55 cm ancho × 70 cm largo" },
+  { talle: "M", equivalencia: "2 / II", medida: "58 cm ancho × 73 cm largo" },
+  { talle: "L", equivalencia: "3 / III", medida: "61 cm ancho × 76 cm largo" },
+  { talle: "XL", equivalencia: "4 / IV", medida: "64 cm ancho × 78 cm largo" },
+  { talle: "XXL", equivalencia: "5 / V", medida: "67 cm ancho × 80 cm largo" },
+];
 
 export const TALLES_DISPONIBLES = ["S", "M", "L", "XL", "XXL", "1", "2", "3", "4", "5"];
 
@@ -70,7 +78,7 @@ const MAPA_NUMERO_A_LETRA: Record<string, string> = {
 
 export function buscarMedidaDeTalle(
   tabla: TablaMedidasPorCategoria,
-  categoria: Categoria,
+  categoria: string,
   talle: string,
 ): MedidaTalle | undefined {
   const lista = tabla[categoria] ?? [];

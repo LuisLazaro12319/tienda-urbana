@@ -28,13 +28,18 @@ export function AdminPanel() {
     nieveActiva,
     setNieveActiva,
     medidasTalles,
+    categoriasExtra,
+    agregarCategoriaMedida,
     actualizarMedidaTalle,
     restaurarMedidasEstandar,
   } = useTienda();
   const [tab, setTab] = useState<"productos" | "talles" | "datos">("productos");
-  const [catMedidas, setCatMedidas] = useState<Categoria>("buzos");
+  const [catMedidas, setCatMedidas] = useState<string>("buzos");
+  const [nuevaCategoriaNombre, setNuevaCategoriaNombre] = useState("");
   const [lista, setLista] = useState<Producto[]>(PRODUCTOS_BASE);
   const [guardadoMsg, setGuardadoMsg] = useState("");
+
+  const todasCategorias = [...CATEGORIAS, ...categoriasExtra];
 
   // Modal agregar / editar producto
   const [editando, setEditando] = useState<{
@@ -356,7 +361,7 @@ export function AdminPanel() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {CATEGORIAS.map((c) => (
+              {todasCategorias.map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -371,6 +376,34 @@ export function AdminPanel() {
                 </button>
               ))}
             </div>
+
+            {/* Agregar nueva categoría de medidas */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const id = agregarCategoriaMedida(nuevaCategoriaNombre);
+                if (id) {
+                  setCatMedidas(id);
+                  setNuevaCategoriaNombre("");
+                  mostrarAviso("Categoría agregada con medidas estándar.");
+                }
+              }}
+              className="flex flex-wrap gap-2"
+            >
+              <input
+                type="text"
+                value={nuevaCategoriaNombre}
+                onChange={(e) => setNuevaCategoriaNombre(e.target.value)}
+                placeholder="Nueva categoría (ej: Shorts, Camisas, Camperas)"
+                className="flex-1 rounded-xl border border-borde bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-acento"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-acento px-4 py-2 text-xs font-black text-black shadow transition active:scale-95"
+              >
+                + Agregar categoría
+              </button>
+            </form>
 
             <div className="divide-y divide-borde rounded-2xl border border-borde bg-background">
               {(medidasTalles[catMedidas] ?? []).map((fila, idx) => (
@@ -552,7 +585,7 @@ export function AdminPanel() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {CATEGORIAS.map((c) => (
+              {todasCategorias.map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -567,6 +600,34 @@ export function AdminPanel() {
                 </button>
               ))}
             </div>
+
+            {/* Agregar nueva categoría de medidas */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const id = agregarCategoriaMedida(nuevaCategoriaNombre);
+                if (id) {
+                  setCatMedidas(id);
+                  setNuevaCategoriaNombre("");
+                  mostrarAviso("Categoría agregada con medidas estándar.");
+                }
+              }}
+              className="flex flex-wrap gap-2"
+            >
+              <input
+                type="text"
+                value={nuevaCategoriaNombre}
+                onChange={(e) => setNuevaCategoriaNombre(e.target.value)}
+                placeholder="Nueva categoría (ej: Shorts, Camisas, Camperas)"
+                className="flex-1 rounded-xl border border-borde bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-acento"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-acento px-4 py-2 text-xs font-black text-black shadow transition active:scale-95"
+              >
+                + Agregar categoría
+              </button>
+            </form>
 
             <div className="divide-y divide-borde rounded-2xl border border-borde bg-background">
               {(medidasTalles[catMedidas] ?? []).map((fila, idx) => (
