@@ -213,9 +213,7 @@ export function ProductoModal({
                     </div>
                     {medidaActual && (
                       <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-acento/30 bg-superficie px-3 py-1.5 text-xs">
-                        <span className="font-bold text-acento">
-                          Talle {talle} (Eq. {medidaActual.equivalencia}):
-                        </span>
+                        <span className="font-bold text-acento">Talle {talle}:</span>
                         <span className="text-foreground/90">{medidaActual.medida}</span>
                       </div>
                     )}
