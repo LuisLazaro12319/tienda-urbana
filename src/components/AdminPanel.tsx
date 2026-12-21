@@ -7,7 +7,20 @@ import { precio } from "@/lib/formato";
 import { SelectorPaleta } from "@/components/SelectorPaleta";
 import { useTienda } from "@/context/TiendaContext";
 import { MARCA, MINIMO_MAYORISTA, BASE_PATH } from "@/lib/config";
-import type { Categoria, Producto } from "@/lib/types";
+import type { Categoria, Color, Producto } from "@/lib/types";
+
+const COLORES_PALETA: Color[] = [
+  { nombre: "Negro", hex: "#111111" },
+  { nombre: "Blanco", hex: "#f5f5f5" },
+  { nombre: "Gris", hex: "#737373" },
+  { nombre: "Beige", hex: "#d6c5a7" },
+  { nombre: "Azul", hex: "#1e3a8a" },
+  { nombre: "Rojo", hex: "#dc2626" },
+  { nombre: "Verde", hex: "#166534" },
+  { nombre: "Rosa", hex: "#e5a7bd" },
+  { nombre: "Celeste", hex: "#7dd3fc" },
+  { nombre: "Marrón", hex: "#78350f" },
+];
 
 export function AdminPanel() {
   const { nieveActiva, setNieveActiva } = useTienda();
@@ -19,8 +32,8 @@ export function AdminPanel() {
   const [editando, setEditando] = useState<{
     index: number | null;
     draft: Producto;
-    coloresTexto: string;
     tallesTexto: string;
+    colorCustomHex: string;
   } | null>(null);
 
   // Datos editables de tienda (demo)
@@ -28,6 +41,17 @@ export function AdminPanel() {
   const [ubicacion, setUbicacion] = useState<string>(MARCA.ubicacion);
   const [direccion, setDireccion] = useState<string>(MARCA.direccion);
   const [minimoMayorista, setMinimoMayorista] = useState<number>(MINIMO_MAYORISTA);
+
+  const mostrarAviso = (msg: string) => {
+    setGuardadoMsg(msg);
+    setTimeout(() => setGuardadoMsg(""), 3000);
+  };
+
+  const toggleRapido = (index: number, campo: "oferta" | "sinStock") => {
+    setLista((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [campo]: !item[campo] } : item)),
+    );
+  };
 
   const abrirNuevo = () => {
     const nuevo: Producto = {
@@ -47,8 +71,8 @@ export function AdminPanel() {
     setEditando({
       index: null,
       draft: nuevo,
-      coloresTexto: "Negro, Gris, Blanco",
       tallesTexto: "S, M, L, XL",
+      colorCustomHex: "#f5c542",
     });
   };
 
@@ -56,35 +80,59 @@ export function AdminPanel() {
     const p = lista[index];
     setEditando({
       index,
-      draft: { ...p },
-      coloresTexto: p.colores.map((c) => c.nombre).join(", "),
+      draft: { ...p, colores: [...p.colores] },
       tallesTexto: p.talles.join(", "),
+      colorCustomHex: "#f5c542",
+    });
+  };
+
+  const toggleColorPaleta = (c: Color) => {
+    if (!editando) return;
+    const existe = editando.draft.colores.some(
+      (x) => x.hex.toLowerCase() === c.hex.toLowerCase(),
+    );
+    const nextColores = existe
+      ? editando.draft.colores.filter((x) => x.hex.toLowerCase() !== c.hex.toLowerCase())
+      : [...editando.draft.colores, c];
+
+    setEditando({
+      ...editando,
+      draft: { ...editando.draft, colores: nextColores },
+    });
+  };
+
+  const agregarColorCustom = (hex: string) => {
+    if (!editando) return;
+    const yaEsta = editando.draft.colores.some(
+      (x) => x.hex.toLowerCase() === hex.toLowerCase(),
+    );
+    if (yaEsta) return;
+    setEditando({
+      ...editando,
+      colorCustomHex: hex,
+      draft: {
+        ...editando.draft,
+        colores: [...editando.draft.colores, { nombre: "Personalizado", hex }],
+      },
     });
   };
 
   const confirmarProducto = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editando) return;
-    const { index, draft, coloresTexto, tallesTexto } = editando;
+    const { index, draft, tallesTexto } = editando;
 
     const talles = tallesTexto
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-    const colores = coloresTexto
-      .split(",")
-      .map((c) => c.trim())
-      .filter(Boolean)
-      .map((nombre, i) => ({
-        nombre,
-        hex: draft.colores[i]?.hex ?? "#1c1c1c",
-      }));
 
     const actualizado: Producto = {
       ...draft,
       nombre: draft.nombre.trim() || "Producto sin nombre",
       talles: talles.length > 0 ? talles : ["Único"],
-      colores: colores.length > 0 ? colores : [{ nombre: "Negro", hex: "#111111" }],
+      colores:
+        draft.colores.length > 0 ? draft.colores : [{ nombre: "Negro", hex: "#111111" }],
     };
 
     setLista((prev) => {
@@ -100,11 +148,6 @@ export function AdminPanel() {
   const eliminarProducto = (index: number) => {
     setLista((prev) => prev.filter((_, i) => i !== index));
     mostrarAviso("Producto quitado de la vista demo.");
-  };
-
-  const mostrarAviso = (msg: string) => {
-    setGuardadoMsg(msg);
-    setTimeout(() => setGuardadoMsg(""), 3000);
   };
 
   return (
@@ -182,7 +225,7 @@ export function AdminPanel() {
               + Agregar nuevo producto
             </button>
 
-            {/* LISTA COMPACTA DE PRODUCTOS */}
+            {/* LISTA COMPACTA DE PRODUCTOS CON ATAJOS RÁPIDOS */}
             <div className="divide-y divide-borde overflow-hidden rounded-2xl border border-borde bg-superficie">
               {lista.map((p, idx) => {
                 const catNombre =
@@ -190,7 +233,7 @@ export function AdminPanel() {
                 return (
                   <div
                     key={p.slug}
-                    className="flex items-center justify-between gap-3 p-3 sm:px-4"
+                    className="flex flex-col justify-between gap-2.5 p-3 sm:flex-row sm:items-center sm:px-4"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-borde bg-background">
@@ -206,28 +249,43 @@ export function AdminPanel() {
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-xs font-extrabold text-foreground sm:text-sm">
-                            {p.nombre}
-                          </p>
-                          {p.sinStock && (
-                            <span className="shrink-0 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
-                              Sin stock
-                            </span>
-                          )}
-                          {p.oferta && !p.sinStock && (
-                            <span className="shrink-0 rounded bg-acento/20 px-1.5 py-0.5 text-[10px] font-bold text-acento">
-                              Oferta
-                            </span>
-                          )}
-                        </div>
+                        <p className="truncate text-xs font-extrabold text-foreground sm:text-sm">
+                          {p.nombre}
+                        </p>
                         <p className="truncate text-[11px] text-tenue">
-                          {catNombre} · <strong className="text-acento">{precio(p.precioMayorista)}</strong> · {p.talles.join(", ")}
+                          {catNombre} ·{" "}
+                          <strong className="text-acento">{precio(p.precioMayorista)}</strong> ·{" "}
+                          {p.talles.join(", ")}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    {/* Atajos rápidos + Editar + Eliminar */}
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleRapido(idx, "oferta")}
+                        className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
+                          p.oferta
+                            ? "bg-acento text-black"
+                            : "border border-borde bg-background text-tenue hover:text-foreground"
+                        }`}
+                      >
+                        Oferta
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleRapido(idx, "sinStock")}
+                        className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
+                          p.sinStock
+                            ? "bg-red-500 text-white"
+                            : "border border-borde bg-background text-tenue hover:text-foreground"
+                        }`}
+                      >
+                        Sin stock
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => abrirEditar(idx)}
@@ -235,6 +293,7 @@ export function AdminPanel() {
                       >
                         Editar
                       </button>
+
                       <button
                         type="button"
                         onClick={() => eliminarProducto(idx)}
@@ -369,7 +428,9 @@ export function AdminPanel() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => mostrarAviso("En producción acá subís o encuadrás la foto desde el celu.")}
+                  onClick={() =>
+                    mostrarAviso("En producción acá subís o encuadrás la foto desde el celu.")
+                  }
                   className="w-full rounded-xl bg-acento py-2 text-xs font-black text-black"
                 >
                   Subir foto
@@ -421,7 +482,7 @@ export function AdminPanel() {
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-[11px] font-bold text-tenue">Precio (ARS)</label>
                     <input
@@ -453,19 +514,48 @@ export function AdminPanel() {
                       className="mt-1 w-full rounded-xl border border-borde bg-background px-3 py-2 text-xs outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-tenue">
-                      Colores disponibles
+                </div>
+
+                {/* Selector visual de colores con circulitos + selector libre */}
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold text-tenue">
+                    Colores disponibles (tocá para elegir)
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-borde bg-background p-2.5">
+                    {COLORES_PALETA.map((c) => {
+                      const activo = editando.draft.colores.some(
+                        (x) => x.hex.toLowerCase() === c.hex.toLowerCase(),
+                      );
+                      return (
+                        <button
+                          key={c.hex}
+                          type="button"
+                          title={c.nombre}
+                          aria-label={c.nombre}
+                          onClick={() => toggleColorPaleta(c)}
+                          className={`h-7 w-7 rounded-full border-2 transition ${
+                            activo
+                              ? "scale-110 border-acento ring-2 ring-acento/40"
+                              : "border-borde opacity-70 hover:opacity-100"
+                          }`}
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      );
+                    })}
+
+                    {/* Selector arcoíris de cualquier color del mundo */}
+                    <label
+                      title="Elegir otro color"
+                      className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-dashed border-acento/60 px-2.5 text-[11px] font-bold text-acento"
+                    >
+                      <span>+ Otro</span>
+                      <input
+                        type="color"
+                        value={editando.colorCustomHex}
+                        onChange={(e) => agregarColorCustom(e.target.value)}
+                        className="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
+                      />
                     </label>
-                    <input
-                      type="text"
-                      value={editando.coloresTexto}
-                      onChange={(e) =>
-                        setEditando({ ...editando, coloresTexto: e.target.value })
-                      }
-                      placeholder="Negro, Blanco"
-                      className="mt-1 w-full rounded-xl border border-borde bg-background px-3 py-2 text-xs outline-none"
-                    />
                   </div>
                 </div>
 
