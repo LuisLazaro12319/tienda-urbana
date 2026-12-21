@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   },
   description: MARCA.descripcion,
   keywords: [
-    "indumentaria masculina",
+    "indumentaria urbana",
     "ropa oversize",
     "buzos oversize",
     "mayorista de ropa",
-    "Flores CABA",
+    "catálogo online",
   ],
   openGraph: {
     type: "website",
