@@ -9,12 +9,17 @@ import {
   useState,
 } from "react";
 import { getProducto } from "@/data/productos";
+import {
+  MEDIDAS_ESTANDAR_POR_CATEGORIA,
+  type TablaMedidasPorCategoria,
+} from "@/data/medidasTalles";
 import { MINIMO_MAYORISTA } from "@/lib/config";
-import type { ItemCarrito, Modo, Producto } from "@/lib/types";
+import type { Categoria, ItemCarrito, Modo, Producto } from "@/lib/types";
 
 const CLAVE_CARRITO = "tapias.carrito";
 const CLAVE_MODO = "tapias.modo";
 const CLAVE_NIEVE = "tienda.nieve";
+const CLAVE_MEDIDAS = "tienda.medidas";
 
 type LineaCarrito = ItemCarrito & {
   producto: Producto;
@@ -37,6 +42,14 @@ type Tienda = {
   cerrarCarrito: () => void;
   nieveActiva: boolean;
   setNieveActiva: (activa: boolean) => void;
+  medidasTalles: TablaMedidasPorCategoria;
+  actualizarMedidaTalle: (
+    categoria: Categoria,
+    index: number,
+    campo: "equivalencia" | "medida",
+    valor: string,
+  ) => void;
+  restaurarMedidasEstandar: () => void;
   precioDe: (producto: Producto) => number;
   agregar: (item: ItemCarrito) => void;
   cambiarCantidad: (indice: number, cantidad: number) => void;
@@ -57,6 +70,9 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ItemCarrito[]>([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [nieveActiva, setNieveState] = useState(true);
+  const [medidasTalles, setMedidasTalles] = useState<TablaMedidasPorCategoria>(
+    MEDIDAS_ESTANDAR_POR_CATEGORIA,
+  );
   const [listo, setListo] = useState(false);
 
   // Restaurar del navegador una sola vez, ya montado el componente.
@@ -78,6 +94,13 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
       const nieveGuardada = localStorage.getItem(CLAVE_NIEVE);
       if (nieveGuardada === "0") {
         setNieveState(false);
+      }
+      const medidasGuardadas = localStorage.getItem(CLAVE_MEDIDAS);
+      if (medidasGuardadas) {
+        setMedidasTalles({
+          ...MEDIDAS_ESTANDAR_POR_CATEGORIA,
+          ...JSON.parse(medidasGuardadas),
+        });
       }
     } catch {
       // localStorage bloqueado o JSON corrupto: arrancamos vacío.
@@ -159,6 +182,34 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
 
   const faltanParaMayorista = Math.max(0, MINIMO_MAYORISTA - unidades);
 
+  const actualizarMedidaTalle = useCallback(
+    (
+      categoria: Categoria,
+      index: number,
+      campo: "equivalencia" | "medida",
+      valor: string,
+    ) => {
+      setMedidasTalles((prev) => {
+        const lista = [...(prev[categoria] ?? [])];
+        if (!lista[index]) return prev;
+        lista[index] = { ...lista[index], [campo]: valor };
+        const next = { ...prev, [categoria]: lista };
+        try {
+          localStorage.setItem(CLAVE_MEDIDAS, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    [],
+  );
+
+  const restaurarMedidasEstandar = useCallback(() => {
+    setMedidasTalles(MEDIDAS_ESTANDAR_POR_CATEGORIA);
+    try {
+      localStorage.removeItem(CLAVE_MEDIDAS);
+    } catch {}
+  }, []);
+
   const valor: Tienda = {
     modo,
     setModo,
@@ -173,6 +224,9 @@ export function TiendaProvider({ children }: { children: React.ReactNode }) {
     cerrarCarrito,
     nieveActiva,
     setNieveActiva,
+    medidasTalles,
+    actualizarMedidaTalle,
+    restaurarMedidasEstandar,
     precioDe,
     agregar,
     cambiarCantidad,

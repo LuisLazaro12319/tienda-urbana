@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { productos as PRODUCTOS_BASE, CATEGORIAS } from "@/data/productos";
+import { TALLES_DISPONIBLES } from "@/data/medidasTalles";
 import { precio } from "@/lib/formato";
 import { SelectorPaleta } from "@/components/SelectorPaleta";
 import { useTienda } from "@/context/TiendaContext";
@@ -23,8 +24,15 @@ const COLORES_PALETA: Color[] = [
 ];
 
 export function AdminPanel() {
-  const { nieveActiva, setNieveActiva } = useTienda();
-  const [tab, setTab] = useState<"productos" | "datos">("productos");
+  const {
+    nieveActiva,
+    setNieveActiva,
+    medidasTalles,
+    actualizarMedidaTalle,
+    restaurarMedidasEstandar,
+  } = useTienda();
+  const [tab, setTab] = useState<"productos" | "talles" | "datos">("productos");
+  const [catMedidas, setCatMedidas] = useState<Categoria>("buzos");
   const [lista, setLista] = useState<Producto[]>(PRODUCTOS_BASE);
   const [guardadoMsg, setGuardadoMsg] = useState("");
 
@@ -32,7 +40,6 @@ export function AdminPanel() {
   const [editando, setEditando] = useState<{
     index: number | null;
     draft: Producto;
-    tallesTexto: string;
     colorCustomHex: string;
   } | null>(null);
 
@@ -71,7 +78,6 @@ export function AdminPanel() {
     setEditando({
       index: null,
       draft: nuevo,
-      tallesTexto: "S, M, L, XL",
       colorCustomHex: "#f5c542",
     });
   };
@@ -80,9 +86,20 @@ export function AdminPanel() {
     const p = lista[index];
     setEditando({
       index,
-      draft: { ...p, colores: [...p.colores] },
-      tallesTexto: p.talles.join(", "),
+      draft: { ...p, colores: [...p.colores], talles: [...p.talles] },
       colorCustomHex: "#f5c542",
+    });
+  };
+
+  const toggleTalleProducto = (t: string) => {
+    if (!editando) return;
+    const existe = editando.draft.talles.includes(t);
+    const nextTalles = existe
+      ? editando.draft.talles.filter((x) => x !== t)
+      : [...editando.draft.talles, t];
+    setEditando({
+      ...editando,
+      draft: { ...editando.draft, talles: nextTalles },
     });
   };
 
@@ -120,17 +137,12 @@ export function AdminPanel() {
   const confirmarProducto = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editando) return;
-    const { index, draft, tallesTexto } = editando;
-
-    const talles = tallesTexto
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
+    const { index, draft } = editando;
 
     const actualizado: Producto = {
       ...draft,
       nombre: draft.nombre.trim() || "Producto sin nombre",
-      talles: talles.length > 0 ? talles : ["Único"],
+      talles: draft.talles.length > 0 ? draft.talles : ["Único"],
       colores:
         draft.colores.length > 0 ? draft.colores : [{ nombre: "Negro", hex: "#111111" }],
     };
@@ -189,8 +201,8 @@ export function AdminPanel() {
           </div>
         )}
 
-        {/* 2 Tabs simples */}
-        <div className="flex gap-2">
+        {/* 3 Tabs simples */}
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab("productos")}
@@ -201,6 +213,17 @@ export function AdminPanel() {
             }`}
           >
             Productos ({lista.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("talles")}
+            className={`rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              tab === "talles"
+                ? "bg-acento text-black"
+                : "border border-borde bg-superficie text-tenue hover:text-foreground"
+            }`}
+          >
+            Talles y Medidas
           </button>
           <button
             type="button"
@@ -306,6 +329,88 @@ export function AdminPanel() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        ) : tab === "talles" ? (
+          <div className="space-y-4 rounded-2xl border border-borde bg-superficie p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-foreground">
+                  Medidas estándar por categoría
+                </h2>
+                <p className="text-[11px] text-tenue">
+                  Elegí la categoría y ajustá las medidas o equivalencias; aparecen solas al tocar
+                  cada talle en la tienda.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  restaurarMedidasEstandar();
+                  mostrarAviso("Medidas estándar restauradas.");
+                }}
+                className="rounded-xl border border-borde bg-background px-3 py-1.5 text-xs font-bold text-tenue hover:text-foreground"
+              >
+                Restaurar estándar
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORIAS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCatMedidas(c.id)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    catMedidas === c.id
+                      ? "bg-acento text-black"
+                      : "border border-borde bg-background text-tenue hover:text-foreground"
+                  }`}
+                >
+                  {c.nombre}
+                </button>
+              ))}
+            </div>
+
+            <div className="divide-y divide-borde rounded-2xl border border-borde bg-background">
+              {(medidasTalles[catMedidas] ?? []).map((fila, idx) => (
+                <div
+                  key={fila.talle}
+                  className="grid items-center gap-2 p-3 sm:grid-cols-12"
+                >
+                  <div className="sm:col-span-2">
+                    <span className="inline-flex h-8 min-w-10 items-center justify-center rounded-lg bg-acento px-2.5 text-xs font-black text-black">
+                      {fila.talle}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-4">
+                    <label className="block text-[10px] font-bold text-tenue">
+                      Equivalencia (nº / romano)
+                    </label>
+                    <input
+                      type="text"
+                      value={fila.equivalencia}
+                      onChange={(e) =>
+                        actualizarMedidaTalle(catMedidas, idx, "equivalencia", e.target.value)
+                      }
+                      className="mt-1 w-full rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-xs outline-none focus:border-acento"
+                    />
+                  </div>
+                  <div className="sm:col-span-6">
+                    <label className="block text-[10px] font-bold text-tenue">
+                      Medidas exactas (cm)
+                    </label>
+                    <input
+                      type="text"
+                      value={fila.medida}
+                      onChange={(e) =>
+                        actualizarMedidaTalle(catMedidas, idx, "medida", e.target.value)
+                      }
+                      className="mt-1 w-full rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-xs outline-none focus:border-acento"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ) : (
@@ -422,7 +527,89 @@ export function AdminPanel() {
                       alt={editando.draft.nombre || "Producto"}
                       className="h-full w-full object-cover"
                     />
-                  ) : (
+                  ) : tab === "talles" ? (
+          <div className="space-y-4 rounded-2xl border border-borde bg-superficie p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-foreground">
+                  Medidas estándar por categoría
+                </h2>
+                <p className="text-[11px] text-tenue">
+                  Elegí la categoría y ajustá las medidas o equivalencias; aparecen solas al tocar
+                  cada talle en la tienda.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  restaurarMedidasEstandar();
+                  mostrarAviso("Medidas estándar restauradas.");
+                }}
+                className="rounded-xl border border-borde bg-background px-3 py-1.5 text-xs font-bold text-tenue hover:text-foreground"
+              >
+                Restaurar estándar
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORIAS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCatMedidas(c.id)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    catMedidas === c.id
+                      ? "bg-acento text-black"
+                      : "border border-borde bg-background text-tenue hover:text-foreground"
+                  }`}
+                >
+                  {c.nombre}
+                </button>
+              ))}
+            </div>
+
+            <div className="divide-y divide-borde rounded-2xl border border-borde bg-background">
+              {(medidasTalles[catMedidas] ?? []).map((fila, idx) => (
+                <div
+                  key={fila.talle}
+                  className="grid items-center gap-2 p-3 sm:grid-cols-12"
+                >
+                  <div className="sm:col-span-2">
+                    <span className="inline-flex h-8 min-w-10 items-center justify-center rounded-lg bg-acento px-2.5 text-xs font-black text-black">
+                      {fila.talle}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-4">
+                    <label className="block text-[10px] font-bold text-tenue">
+                      Equivalencia (nº / romano)
+                    </label>
+                    <input
+                      type="text"
+                      value={fila.equivalencia}
+                      onChange={(e) =>
+                        actualizarMedidaTalle(catMedidas, idx, "equivalencia", e.target.value)
+                      }
+                      className="mt-1 w-full rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-xs outline-none focus:border-acento"
+                    />
+                  </div>
+                  <div className="sm:col-span-6">
+                    <label className="block text-[10px] font-bold text-tenue">
+                      Medidas exactas (cm)
+                    </label>
+                    <input
+                      type="text"
+                      value={fila.medida}
+                      onChange={(e) =>
+                        actualizarMedidaTalle(catMedidas, idx, "medida", e.target.value)
+                      }
+                      className="mt-1 w-full rounded-lg border border-borde bg-superficie px-2.5 py-1.5 text-xs outline-none focus:border-acento"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
                     <span className="text-xs text-tenue">Foto principal</span>
                   )}
                 </div>
@@ -482,37 +669,47 @@ export function AdminPanel() {
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-bold text-tenue">Precio (ARS)</label>
-                    <input
-                      type="number"
-                      value={editando.draft.precioMayorista}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          draft: {
-                            ...editando.draft,
-                            precioMayorista: parseInt(e.target.value, 10) || 0,
-                          },
-                        })
-                      }
-                      className="mt-1 w-full rounded-xl border border-borde bg-background px-3 py-2 text-xs font-bold outline-none focus:border-acento"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-tenue">
-                      Talles (separados por coma)
-                    </label>
-                    <input
-                      type="text"
-                      value={editando.tallesTexto}
-                      onChange={(e) =>
-                        setEditando({ ...editando, tallesTexto: e.target.value })
-                      }
-                      placeholder="S, M, L, XL"
-                      className="mt-1 w-full rounded-xl border border-borde bg-background px-3 py-2 text-xs outline-none"
-                    />
+                <div>
+                  <label className="block text-[11px] font-bold text-tenue">Precio (ARS)</label>
+                  <input
+                    type="number"
+                    value={editando.draft.precioMayorista}
+                    onChange={(e) =>
+                      setEditando({
+                        ...editando,
+                        draft: {
+                          ...editando.draft,
+                          precioMayorista: parseInt(e.target.value, 10) || 0,
+                        },
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-borde bg-background px-3 py-2 text-xs font-bold outline-none focus:border-acento"
+                  />
+                </div>
+
+                {/* Selector por botones de talles (sin escribir a mano) */}
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold text-tenue">
+                    Talles disponibles (tocá para elegir)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 rounded-xl border border-borde bg-background p-2.5">
+                    {TALLES_DISPONIBLES.map((t) => {
+                      const activo = editando.draft.talles.includes(t);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => toggleTalleProducto(t)}
+                          className={`min-w-9 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                            activo
+                              ? "bg-acento text-black"
+                              : "border border-borde bg-superficie text-tenue hover:text-foreground"
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

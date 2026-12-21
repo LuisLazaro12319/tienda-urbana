@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTienda } from "@/context/TiendaContext";
+import { buscarMedidaDeTalle } from "@/data/medidasTalles";
 import { PrendaPlaceholder } from "@/components/PrendaPlaceholder";
 import { CintaAgotado } from "@/components/CintaAgotado";
 import { CintaOferta } from "@/components/CintaOferta";
@@ -19,11 +20,15 @@ export function ProductoModal({
   producto: Producto | null;
   onClose: () => void;
 }) {
-  const { precioDe, agregar, abrirCarrito } = useTienda();
+  const { precioDe, agregar, abrirCarrito, medidasTalles } = useTienda();
   const [talle, setTalle] = useState<string>("");
   const [colorIdx, setColorIdx] = useState(0);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
+
+  const medidaActual = producto
+    ? buscarMedidaDeTalle(medidasTalles, producto.categoria, talle)
+    : undefined;
 
   useEffect(() => {
     if (!producto) return;
@@ -206,6 +211,14 @@ export function ProductoModal({
                         </button>
                       ))}
                     </div>
+                    {medidaActual && (
+                      <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-acento/30 bg-superficie px-3 py-1.5 text-xs">
+                        <span className="font-bold text-acento">
+                          Talle {talle} (Eq. {medidaActual.equivalencia}):
+                        </span>
+                        <span className="text-foreground/90">{medidaActual.medida}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Cantidad */}
